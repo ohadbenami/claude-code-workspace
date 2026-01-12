@@ -1,0 +1,15 @@
+{
+  "name": "Claude Code Workspace",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {}
+  },
+  "postCreateCommand": "npm install -g @anthropic-ai/claude-code && sudo apt-get update && sudo apt-get install -y ttyd",
+  "postStartCommand": "nohup ttyd -p 8080 -W bash > /tmp/ttyd.log 2>&1 &",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": {
+      "label": "Terminal (ttyd)",
+      "visibility": "public"
+    }
+  }
+}
