@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שעון · ירושלים</title>
+<style>
+  :root {
+    --bg-1: #070b1a;
+    --bg-2: #101a3a;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --text: #f2f5ff;
+    --muted: rgba(242, 245, 255, 0.62);
+    --accent: #7dd3fc;
+    --accent-2: #c084fc;
+    --second: #fb7185;
+    --glow: rgba(125, 211, 252, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+  html { background: var(--bg-1); overflow: hidden; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: radial-gradient(1200px 800px at 15% 10%, #1e2a5a 0%, transparent 60%),
+                radial-gradient(1000px 700px at 85% 90%, #3b1b5e 0%, transparent 60%),
+                linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+  }
+
+  /* Fixed, clipped backdrop layer so the orbs never create scrollable overflow (RTL-safe) */
+  .bg {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Floating ambient orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    pointer-events: none;
+    animation: drift 18s ease-in-out infinite alternate;
+  }
+  .orb.a { width: 42vmax; height: 42vmax; left: -12vmax; top: -14vmax; background: #2563eb; }
+  .orb.b { width: 36vmax; height: 36vmax; right: -10vmax; bottom: -12vmax; background: #9333ea; animation-delay: -6s; }
+  .orb.c { width: 22vmax; height: 22vmax; right: 20vw; top: -8vmax; background: #06b6d4; animation-delay: -12s; opacity: 0.35; }
+
+  @keyframes drift {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to   { transform: translate3d(4vmax, 3vmax, 0) scale(1.08); }
+  }
+
+  .card {
+    position: relative;
+    z-index: 1;
+    width: min(92vw, 520px);
+    padding: clamp(22px, 5vw, 44px) clamp(18px, 5vw, 40px);
+    border-radius: 32px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 0 60px rgba(125, 211, 252, 0.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(18px, 4vw, 30px);
+    text-align: center;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent 45%, transparent 55%, rgba(255,255,255,0.05));
+    pointer-events: none;
+  }
+
+  /* ---------- Analog clock ---------- */
+  .clock {
+    position: relative;
+    width: min(70vw, 300px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.10), rgba(255,255,255,0.02) 70%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+      inset 0 0 40px rgba(0, 0, 0, 0.45),
+      0 0 0 10px rgba(255, 255, 255, 0.03),
+      0 0 50px var(--glow);
+  }
+
+  .clock svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .tick { stroke: rgba(255,255,255,0.28); stroke-width: 1; stroke-linecap: round; }
+  .tick.major { stroke: rgba(255,255,255,0.85); stroke-width: 2.5; }
+  .num { fill: rgba(242,245,255,0.9); font-size: 8px; font-weight: 600; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.5px; }
+
+  .hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    transform-origin: 50% 100%;
+    border-radius: 999px;
+    will-change: transform;
+  }
+  .hand.hour {
+    width: 6px; height: 26%;
+    margin-left: -3px;
+    background: linear-gradient(to top, var(--text), rgba(242,245,255,0.75));
+    box-shadow: 0 0 12px rgba(255,255,255,0.35);
+  }
+  .hand.minute {
+    width: 4px; height: 38%;
+    margin-left: -2px;
+    background: linear-gradient(to top, var(--accent), rgba(125,211,252,0.7));
+    box-shadow: 0 0 14px var(--glow);
+  }
+  .hand.second {
+    width: 2px; height: 44%;
+    margin-left: -1px;
+    bottom: calc(50% - 12%);
+    height: 56%;
+    background: linear-gradient(to top, var(--second) 22%, var(--second));
+    box-shadow: 0 0 12px rgba(251,113,133,0.7);
+  }
+  .hand.second::after {
+    content: "";
+    position: absolute;
+    bottom: 12%;
+    left: 50%;
+    width: 2px; height: 12%;
+    transform: translateX(-50%);
+    background: var(--second);
+  }
+
+  .cap {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 14px; height: 14px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff, var(--second) 70%);
+    box-shadow: 0 0 16px rgba(251,113,133,0.8);
+    z-index: 2;
+  }
+
+  /* ---------- Digital ---------- */
+  .digital {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .time {
+    direction: ltr;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    font-size: clamp(44px, 12vw, 76px);
+    line-height: 1;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #ffffff, var(--accent) 55%, var(--accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 30px rgba(125,211,252,0.35);
+    filter: drop-shadow(0 0 18px rgba(125,211,252,0.35));
+  }
+
+  .time .sep {
+    display: inline-block;
+    color: var(--accent);
+    -webkit-text-fill-color: var(--accent);
+    animation: blink 1s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .date {
+    font-size: clamp(16px, 4vw, 22px);
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+
+  .meta {
+    font-size: clamp(12px, 3vw, 14px);
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px #34d399;
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .meta .dot, .time .sep { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="orb a"></div>
+    <div class="orb b"></div>
+    <div class="orb c"></div>
+  </div>
+
+  <main class="card" role="main" aria-label="שעון ירושלים">
+    <div class="clock" id="clock" aria-hidden="true">
+      <svg viewBox="0 0 100 100" id="face"></svg>
+      <div class="hand hour" id="hour"></div>
+      <div class="hand minute" id="minute"></div>
+      <div class="hand second" id="second"></div>
+      <div class="cap"></div>
+    </div>
+
+    <div class="digital">
+      <div class="time" id="time" aria-live="off">--<span class="sep">:</span>--<span class="sep">:</span>--</div>
+      <div class="date" id="date">&nbsp;</div>
+      <div class="meta"><span class="dot"></span><span id="tz">שעון ישראל · Asia/Jerusalem</span></div>
+    </div>
+  </main>
+
+<script>
+(function () {
+  const TZ = 'Asia/Jerusalem';
+  const LOCALE = 'he-IL';
+
+  // ---- Build the clock face (ticks + numerals) ----
+  const face = document.getElementById('face');
+  const NS = 'http://www.w3.org/2000/svg';
+  for (let i = 0; i < 60; i++) {
+    const major = i % 5 === 0;
+    const angle = (i * 6) * Math.PI / 180;
+    const rOuter = 47;
+    const rInner = major ? 41.5 : 44.5;
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', (50 + rInner * Math.sin(angle)).toFixed(3));
+    line.setAttribute('y1', (50 - rInner * Math.cos(angle)).toFixed(3));
+    line.setAttribute('x2', (50 + rOuter * Math.sin(angle)).toFixed(3));
+    line.setAttribute('y2', (50 - rOuter * Math.cos(angle)).toFixed(3));
+    line.setAttribute('class', 'tick' + (major ? ' major' : ''));
+    face.appendChild(line);
+  }
+  for (let h = 1; h <= 12; h++) {
+    const angle = (h * 30) * Math.PI / 180;
+    const r = 34;
+    const t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', (50 + r * Math.sin(angle)).toFixed(3));
+    t.setAttribute('y', (50 - r * Math.cos(angle)).toFixed(3));
+    t.setAttribute('class', 'num');
+    t.textContent = h;
+    face.appendChild(t);
+  }
+
+  // ---- Jerusalem time parts (DST-safe via Intl) ----
+  const partsFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: TZ, hour12: false,
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  const dateFmt = new Intl.DateTimeFormat(LOCALE, {
+    timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+  });
+  const tzNameFmt = new Intl.DateTimeFormat(LOCALE, { timeZone: TZ, timeZoneName: 'long' });
+
+  function jerusalemParts(now) {
+    const p = {};
+    for (const { type, value } of partsFmt.formatToParts(now)) {
+      if (type === 'hour' || type === 'minute' || type === 'second') p[type] = parseInt(value, 10);
+    }
+    if (p.hour === 24) p.hour = 0; // some engines emit "24" at midnight with hour12:false
+    return { h: p.hour, m: p.minute, s: p.second, ms: now.getMilliseconds() };
+  }
+
+  const hourEl = document.getElementById('hour');
+  const minEl = document.getElementById('minute');
+  const secEl = document.getElementById('second');
+  const timeEl = document.getElementById('time');
+  const dateEl = document.getElementById('date');
+  const tzEl = document.getElementById('tz');
+
+  const pad = n => String(n).padStart(2, '0');
+  let lastSecond = -1;
+  let lastDateKey = '';
+
+  function tick() {
+    const now = new Date();
+    const { h, m, s, ms } = jerusalemParts(now);
+
+    // Smooth sweep: fractional seconds drive all three hands
+    const secF = s + ms / 1000;
+    const minF = m + secF / 60;
+    const hourF = (h % 12) + minF / 60;
+
+    secEl.style.transform = `rotate(${secF * 6}deg)`;
+    minEl.style.transform = `rotate(${minF * 6}deg)`;
+    hourEl.style.transform = `rotate(${hourF * 30}deg)`;
+
+    if (s !== lastSecond) {
+      lastSecond = s;
+      timeEl.innerHTML =
+        `${pad(h)}<span class="sep">:</span>${pad(m)}<span class="sep">:</span>${pad(s)}`;
+
+      const dateStr = dateFmt.format(now);
+      if (dateStr !== lastDateKey) {
+        lastDateKey = dateStr;
+        dateEl.textContent = dateStr;
+        const tzName = tzNameFmt.formatToParts(now).find(p => p.type === 'timeZoneName');
+        tzEl.textContent = (tzName ? tzName.value : 'שעון ישראל') + ' · Asia/Jerusalem';
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
